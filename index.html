@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Avani Enterprises - Integrated Business Intelligence Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #1a237e;
+            --secondary: #283593;
+            --accent: #3949ab;
+            --light: #e8eaf6;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --danger: #f44336;
+            --dark: #0d1338;
+            --text: #333;
+            --text-light: #777;
+            --card-bg: #fff;
+            --sidebar-width: 260px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fb;
+            color: var(--text);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(to bottom, var(--primary), var(--secondary));
+            color: white;
+            padding: 25px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            box-shadow: 3px 0 15px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            padding: 0 25px 25px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            background-color: white;
+            color: var(--primary);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 700;
+            margin-right: 15px;
+        }
+
+        .logo-text {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .nav-menu {
+            padding: 25px 0;
+        }
+
+        .nav-item {
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-left: 4px solid white;
+        }
+
+        .nav-icon {
+            margin-right: 15px;
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 25px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .header h1 {
+            color: var(--primary);
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+        }
+
+        .search-box {
+            position: relative;
+            margin-right: 20px;
+        }
+
+        .search-box input {
+            padding: 12px 20px 12px 40px;
+            border: 1px solid #ddd;
+            border-radius: 30px;
+            width: 300px;
+            font-size: 14px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background-color: var(--accent);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            margin-right: 10px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            padding: 25px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            cursor: pointer;
+            font-size: 16px;
+            transition: color 0.3s ease;
+        }
+
+        .action-btn:hover {
+            color: var(--accent);
+        }
+
+        .kpi-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .kpi-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            display: flex;
+            align-items: center;
+        }
+
+        .kpi-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-right: 15px;
+            color: white;
+        }
+
+        .kpi-info h3 {
+            font-size: 14px;
+            color: var(--text-light);
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .kpi-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .kpi-change {
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .kpi-change.positive {
+            color: var(--success);
+        }
+
+        .kpi-change.negative {
+            color: var(--danger);
+        }
+
+        .chart-container {
+            height: 250px;
+            margin-top: 15px;
+        }
+
+        .automation-section {
+            margin-top: 40px;
+        }
+
+        .automation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .automation-card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            border-left: 5px solid var(--accent);
+        }
+
+        .automation-card h3 {
+            margin-bottom: 15px;
+            color: var(--primary);
+            font-size: 18px;
+        }
+
+        .automation-card p {
+            color: var(--text-light);
+            margin-bottom: 20px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .automation-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.3s ease;
+            align-self: flex-start;
+            margin-top: auto;
+        }
+
+        .automation-btn:hover {
+            background-color: var(--secondary);
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        .alert-warning {
+            background-color: rgba(255, 152, 0, 0.1);
+            color: #e65100;
+            border-left: 4px solid var(--warning);
+        }
+
+        .alert-info {
+            background-color: rgba(33, 150, 243, 0.1);
+            color: var(--primary);
+            border-left: 4px solid var(--accent);
+        }
+
+        .alert-icon {
+            margin-right: 10px;
+            font-size: 18px;
+        }
+
+        .task-list {
+            list-style-type: none;
+        }
+
+        .task-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+        }
+
+        .task-item:last-child {
+            border-bottom: none;
+        }
+
+        .task-checkbox {
+            margin-right: 15px;
+        }
+
+        .task-text {
+            flex: 1;
+        }
+
+        .task-priority {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-left: 10px;
+        }
+
+        .priority-high {
+            background-color: rgba(244, 67, 54, 0.1);
+            color: var(--danger);
+        }
+
+        .priority-medium {
+            background-color: rgba(255, 152, 0, 0.1);
+            color: var(--warning);
+        }
+
+        .priority-low {
+            background-color: rgba(76, 175, 80, 0.1);
+            color: var(--success);
+        }
+
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            color: var(--text-light);
+            font-size: 14px;
+            padding: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        @media (max-width: 1200px) {
+            .sidebar {
+                width: 80px;
+            }
+            
+            .main-content {
+                margin-left: 80px;
+            }
+            
+            .logo-text, .nav-text {
+                display: none;
+            }
+            
+            .logo-container {
+                justify-content: center;
+                padding: 0 0 25px;
+            }
+            
+            .nav-item {
+                justify-content: center;
+                padding: 20px 0;
+            }
+            
+            .nav-icon {
+                margin-right: 0;
+                font-size: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .header-controls {
+                margin-top: 15px;
+                width: 100%;
+            }
+            
+            .search-box {
+                flex: 1;
+            }
+            
+            .search-box input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="logo-container">
+            <div class="logo">A</div>
+            <div class="logo-text">Avani Enterprises</div>
+        </div>
+        
+        <div class="nav-menu">
+            <div class="nav-item active">
+                <div class="nav-icon"><i class="fas fa-tachometer-alt"></i></div>
+                <div class="nav-text">Dashboard</div>
+            </div>
+            <div class="nav-item">
+                <div class="nav-icon"><i class="fas fa-chart-pie"></i></div>
+                <div class="nav-text">Segmentation & Retention</div>
+            </div>
+            <div class="nav-item">
+                <div class="nav-icon"><i class="fas fa-robot"></i></div>
+                <div class="nav-text">AI Agents</div>
+            </div>
+            <div class="nav-item">
+                <div class="nav-icon"><i class="fas fa-cogs"></i></div>
+                <div class="nav-text">CRM Automation</div>
+            </div>
+            <div class="nav-item">
+                <div class="nav-icon"><i class="fas fa-file-powerpoint"></i></div>
+                <div class="nav-text">Business Presentations</div>
+            </div>
+            <div class="nav-item">
+                <div class="nav-icon"><i class="fas fa-chart-line"></i></div>
+                <div class="nav-text">KPI Dashboard</div>
+            </div>
+            <div class="nav-item">
+                <div class="nav-icon"><i class="fas fa-file-alt"></i></div>
+                <div class="nav-text">Smart Documents</div>
+            </div>
+            <div class="nav-item">
+                <div class="nav-icon"><i class="fas fa-search"></i></div>
+                <div class="nav-text">Market Research</div>
+            </div>
+            <div class="nav-item">
+                <div class="nav-icon"><i class="fas fa-users"></i></div>
+                <div class="nav-text">HR & Talent</div>
+            </div>
+            <div class="nav-item">
+                <div class="nav-icon"><i class="fas fa-calculator"></i></div>
+                <div class="nav-text">Cost Estimation</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+        <!-- Header -->
+        <div class="header">
+            <h1>Integrated Business Intelligence Dashboard</h1>
+            <div class="header-controls">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search reports, analytics, or AI tools...">
+                </div>
+                <div class="user-profile">
+                    <div class="user-avatar">SK</div>
+                    <div>
+                        <div style="font-weight: 600;">Satish Kumar</div>
+                        <div style="font-size: 12px; color: var(--text-light);">CEO, Avani Enterprises</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alerts Section -->
+        <div class="alert alert-warning">
+            <div class="alert-icon"><i class="fas fa-exclamation-triangle"></i></div>
+            <div><strong>AI Assistant Recommendation:</strong> Customer retention rate dropped 3% this week. Consider activating the Segmentation & Retention Agent.</div>
+        </div>
+
+        <div class="alert alert-info">
+            <div class="alert-icon"><i class="fas fa-info-circle"></i></div>
+            <div><strong>Weekly Business Assistant:</strong> Your weekly performance report is ready. 3 proposals are pending review. 2 presentations can be auto-generated.</div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="kpi-container">
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background-color: #3f51b5;">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="kpi-info">
+                    <h3>Customer Retention Rate</h3>
+                    <div class="kpi-value">87.5%</div>
+                    <div class="kpi-change positive"><i class="fas fa-arrow-up"></i> 2.1% from last week</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background-color: #2196f3;">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="kpi-info">
+                    <h3>Monthly Revenue</h3>
+                    <div class="kpi-value">$245,830</div>
+                    <div class="kpi-change positive"><i class="fas fa-arrow-up"></i> 8.7% from last month</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background-color: #4caf50;">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="kpi-info">
+                    <h3>AI Automations</h3>
+                    <div class="kpi-value">42</div>
+                    <div class="kpi-change positive"><i class="fas fa-plus"></i> 5 this week</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background-color: #ff9800;">
+                    <i class="fas fa-file-contract"></i>
+                </div>
+                <div class="kpi-info">
+                    <h3>Proposals Generated</h3>
+                    <div class="kpi-value">17</div>
+                    <div class="kpi-change positive"><i class="fas fa-arrow-up"></i> 3 awaiting review</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Customer Segmentation & Retention -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Customer Segmentation & Retention</div>
+                    <div class="card-actions">
+                        <button class="action-btn"><i class="fas fa-sync-alt"></i></button>
+                        <button class="action-btn"><i class="fas fa-expand"></i></button>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="segmentationChart"></canvas>
+                </div>
+                <p style="margin-top: 15px; font-size: 14px; color: var(--text-light);">
+                    <i class="fas fa-lightbulb" style="color: var(--warning);"></i> 
+                    <strong>AI Insight:</strong> High-value segment shows 12% churn risk. Activate retention campaign.
+                </p>
+            </div>
+
+            <!-- Dynamic KPI Dashboard -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Dynamic Self-Updating KPI Dashboard</div>
+                    <div class="card-actions">
+                        <button class="action-btn"><i class="fas fa-cog"></i></button>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="kpiChart"></canvas>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-top: 15px;">
+                    <div>
+                        <div style="font-size: 12px; color: var(--text-light);">Last Updated</div>
+                        <div style="font-weight: 600;">Just now</div>
+                    </div>
+                    <button class="automation-btn" style="padding: 8px 15px; font-size: 13px;">Update All KPIs</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Automation Section -->
+        <div class="automation-section">
+            <h2 style="color: var(--primary); margin-bottom: 20px;">AI-Powered Business Automation</h2>
+            <div class="automation-grid">
+                <!-- Weekly Business Assistant -->
+                <div class="automation-card">
+                    <h3><i class="fas fa-calendar-week" style="margin-right: 8px;"></i> Personal Weekly Business Assistant</h3>
+                    <p>Automated weekly planning, task prioritization, meeting summaries, and performance tracking.</p>
+                    <ul class="task-list">
+                        <li class="task-item">
+                            <input type="checkbox" class="task-checkbox">
+                            <div class="task-text">Prepare Q3 performance report</div>
+                            <span class="task-priority priority-high">High</span>
+                        </li>
+                        <li class="task-item">
+                            <input type="checkbox" class="task-checkbox" checked>
+                            <div class="task-text">Review team productivity metrics</div>
+                            <span class="task-priority priority-medium">Medium</span>
+                        </li>
+                    </ul>
+                    <button class="automation-btn">Generate Weekly Report</button>
+                </div>
+
+                <!-- Multi-Agent AI System -->
+                <div class="automation-card">
+                    <h3><i class="fas fa-brain" style="margin-right: 8px;"></i> Multi-Agent AI System</h3>
+                    <p>Coordinated AI agents for research, analysis, content creation, and customer interaction.</p>
+                    <div style="display: flex; flex-wrap: wrap; gap: 10px; margin: 15px 0;">
+                        <span style="background-color: #e8eaf6; padding: 5px 10px; border-radius: 20px; font-size: 12px;">Research Agent</span>
+                        <span style="background-color: #e8eaf6; padding: 5px 10px; border-radius: 20px; font-size: 12px;">Analytics Agent</span>
+                        <span style="background-color: #e8eaf6; padding: 5px 10px; border-radius: 20px; font-size: 12px;">Content Agent</span>
+                        <span style="background-color: #e8eaf6; padding: 5px 10px; border-radius: 20px; font-size: 12px;">CRM Agent</span>
+                    </div>
+                    <button class="automation-btn">Activate AI Agents</button>
+                </div>
+
+                <!-- Smart Document Processing -->
+                <div class="automation-card">
+                    <h3><i class="fas fa-file-alt" style="margin-right: 8px;"></i> Smart Document Processing</h3>
+                    <p>Transform one document into multiple smart outputs: summaries, presentations, reports, and action items.</p>
+                    <div style="margin: 15px 0;">
+                        <div style="font-size: 13px; color: var(--text-light);">Latest processed: Q3_Report.pdf</div>
+                        <div style="display: flex; margin-top: 8px;">
+                            <span style="font-size: 12px; background-color: rgba(76, 175, 80, 0.1); color: var(--success); padding: 3px 8px; border-radius: 10px; margin-right: 8px;">Summary</span>
+                            <span style="font-size: 12px; background-color: rgba(33, 150, 243, 0.1); color: var(--accent); padding: 3px 8px; border-radius: 10px; margin-right: 8px;">Presentation</span>
+                            <span style="font-size: 12px; background-color: rgba(255, 152, 0, 0.1); color: var(--warning); padding: 3px 8px; border-radius: 10px;">Action Items</span>
+                        </div>
+                    </div>
+                    <button class="automation-btn">Process New Document</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>Avani Enterprises Integrated Dashboard v2.1 • AI-Powered Business Intelligence • Data updated in real-time</p>
+            <p style="margin-top: 5px; font-size: 12px;">Next scheduled AI analysis: 2 hours • System status: <span style="color: var(--success); font-weight: 600;">All systems operational</span></p>
+        </div>
+    </div>
+
+    <script>
+        // Initialize segmentation chart
+        const segmentationCtx = document.getElementById('segmentationChart').getContext('2d');
+        const segmentationChart = new Chart(segmentationCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['High-Value (22%)', 'Growth (31%)', 'At-Risk (18%)', 'New (29%)'],
+                datasets: [{
+                    data: [22, 31, 18, 29],
+                    backgroundColor: [
+                        'rgba(63, 81, 181, 0.8)',
+                        'rgba(33, 150, 243, 0.8)',
+                        'rgba(244, 67, 54, 0.8)',
+                        'rgba(76, 175, 80, 0.8)'
+                    ],
+                    borderWidth: 1,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            usePointStyle: true
+                        }
+                    }
+                }
+            }
+        });
+
+        // Initialize KPI chart
+        const kpiCtx = document.getElementById('kpiChart').getContext('2d');
+        const kpiChart = new Chart(kpiCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+                datasets: [
+                    {
+                        label: 'Revenue',
+                        data: [120, 150, 180, 170, 190, 210, 245],
+                        borderColor: 'rgba(63, 81, 181, 1)',
+                        backgroundColor: 'rgba(63, 81, 181, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Customer Satisfaction',
+                        data: [78, 82, 80, 85, 83, 87, 90],
+                        borderColor: 'rgba(76, 175, 80, 1)',
+                        backgroundColor: 'rgba(76, 175, 80, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        grid: {
+                            drawBorder: false
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+
+        // Interactive functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Sidebar navigation
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    navItems.forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+
+            // Automation buttons
+            const automationBtns = document.querySelectorAll('.automation-btn');
+            automationBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const cardTitle = this.closest('.automation-card').querySelector('h3').textContent;
+                    alert(`Activating: ${cardTitle}\nThis will launch the AI automation workflow.`);
+                    
+                    // Simulate processing
+                    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+                    this.style.backgroundColor = '#4caf50';
+                    
+                    setTimeout(() => {
+                        this.innerHTML = 'Completed!';
+                        this.style.backgroundColor = '#4caf50';
+                        
+                        setTimeout(() => {
+                            this.innerHTML = 'Run Again';
+                            this.style.backgroundColor = '';
+                        }, 2000);
+                    }, 1500);
+                });
+            });
+
+            // Task checkboxes
+            const taskCheckboxes = document.querySelectorAll('.task-checkbox');
+            taskCheckboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const taskText = this.closest('.task-item').querySelector('.task-text');
+                    if (this.checked) {
+                        taskText.style.textDecoration = 'line-through';
+                        taskText.style.opacity = '0.6';
+                    } else {
+                        taskText.style.textDecoration = 'none';
+                        taskText.style.opacity = '1';
+                    }
+                });
+            });
+
+            // Update KPI button
+            const updateKpiBtn = document.querySelector('.automation-btn[style*="padding: 8px 15px"]');
+            if (updateKpiBtn) {
+                updateKpiBtn.addEventListener('click', function() {
+                    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
+                    
+                    // Simulate updating chart data
+                    setTimeout(() => {
+                        // Add new data point
+                        const labels = kpiChart.data.labels;
+                        const revenueData = kpiChart.data.datasets[0].data;
+                        const satisfactionData = kpiChart.data.datasets[1].data;
+                        
+                        // Add new month
+                        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'];
+                        labels.push(months[labels.length % months.length]);
+                        
+                        // Add new data points with some variation
+                        const lastRevenue = revenueData[revenueData.length - 1];
+                        const lastSatisfaction = satisfactionData[satisfactionData.length - 1];
+                        
+                        revenueData.push(lastRevenue + Math.floor(Math.random() * 20) + 5);
+                        satisfactionData.push(Math.min(100, lastSatisfaction + Math.floor(Math.random() * 5) - 1));
+                        
+                        // Keep only last 7 data points
+                        if (labels.length > 7) {
+                            labels.shift();
+                            revenueData.shift();
+                            satisfactionData.shift();
+                        }
+                        
+                        kpiChart.update();
+                        
+                        this.innerHTML = 'Update All KPIs';
+                        alert('KPI dashboard updated with latest data!');
+                    }, 1000);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
